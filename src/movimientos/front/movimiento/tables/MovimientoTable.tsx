@@ -22,12 +22,26 @@ export default function MovimientoTable({ data, onDelete }: MovimientoTableProps
     {
       accessorKey: "rolNombre",
       header: "Rol",
-      cell: (info) => <Badge text={info.getValue()} variant="info" />,
+      cell: (info) => {
+        const value = info.getValue();
+        return value ? (
+          <Badge text={value} variant="info" />
+        ) : (
+          <Badge text="Sin asignar" variant="warning" />
+        );
+      },
     },
     {
       accessorKey: "categoriaNombre",
       header: "Categoría",
-      cell: (info) => <span className="text-text-primary">{info.getValue()}</span>,
+      cell: (info) => {
+        const value = info.getValue();
+        return value ? (
+          <span className="text-text-primary">{value}</span>
+        ) : (
+          <span className="text-accent-warning italic">Sin asignar</span>
+        );
+      },
     },
     {
       accessorKey: "descripcion",

@@ -1,10 +1,10 @@
 export interface Movimiento {
   id: string;
   fecha: string;
-  rolId: string;
-  rolNombre: string;
-  categoriaId: string;
-  categoriaNombre: string;
+  rolId: string | null;
+  rolNombre: string | null;
+  categoriaId: string | null;
+  categoriaNombre: string | null;
   tipo: "gasto";
   monto: number;
   descripcion: string;
@@ -24,6 +24,7 @@ export interface MovimientoRepository {
   getAll(): Promise<Movimiento[]>;
   getById(id: string): Promise<Movimiento | null>;
   save(movimiento: Movimiento): Promise<void>;
+  update(movimiento: Movimiento): Promise<void>;
   delete(id: string): Promise<void>;
 }
 

@@ -13,13 +13,15 @@ export class EliminarMovimientoUseCase {
     const movimiento = await this.movimientoRepo.getById(id);
     if (!movimiento) throw new Error("Movimiento no encontrado");
 
-    // 2. Revertir el gasto en la categoría
-    const rol = await this.rolRepo.getById(movimiento.rolId);
-    if (rol) {
-      const categoria = rol.categorias.find((c) => c.id === movimiento.categoriaId);
-      if (categoria) {
-        categoria.gasto = Math.max(0, categoria.gasto - movimiento.monto);
-        await this.rolRepo.update(rol);
+    // 2. Revertir el gasto en la categoría (solo si estaba asignado)
+    if (movimiento.rolId) {
+      const rol = await this.rolRepo.getById(movimiento.rolId);
+      if (rol && movimiento.categoriaId) {
+        const categoria = rol.categorias.find((c) => c.id === movimiento.categoriaId);
+        if (categoria) {
+          categoria.gasto = Math.max(0, categoria.gasto - movimiento.monto);
+          await this.rolRepo.update(rol);
+        }
       }
     }
 

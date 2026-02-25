@@ -38,6 +38,10 @@ export default function Dashboard() {
   const totalDisponible = totalCuotas - totalGastos;
   const saldoNoAsignado = totalIngresos - totalCuotas;
 
+  // Gastos sin asignar
+  const sinAsignar = movimientos.filter((m) => !m.rolId);
+  const totalSinAsignar = sinAsignar.reduce((s, m) => s + m.monto, 0);
+
   const quickActions = [
     { href: "/configuracion", label: "Nuevo Período", icon: "🔄", color: "bg-accent-primary/20 border-accent-primary/30 text-accent-primary" },
     { href: "/ingresos", label: "Cargar Ingreso", icon: "💰", color: "bg-accent-success/20 border-accent-success/30 text-accent-success" },
@@ -53,6 +57,26 @@ export default function Dashboard() {
         subtitle="Resumen de tus finanzas personales"
         icon="📊"
       />
+
+      {/* Alert: gastos sin asignar */}
+      {sinAsignar.length > 0 && (
+        <Link href="/asignar">
+          <div className="mb-6 p-4 bg-accent-warning/15 border border-accent-warning/30 rounded-2xl flex items-center justify-between hover:bg-accent-warning/20 transition-all cursor-pointer">
+            <div className="flex items-center gap-3">
+              <span className="text-2xl">📥</span>
+              <div>
+                <p className="text-text-primary font-semibold">
+                  {sinAsignar.length} gasto{sinAsignar.length > 1 ? "s" : ""} sin asignar
+                </p>
+                <p className="text-text-muted text-sm">
+                  $ {totalSinAsignar.toLocaleString("es-AR")} pendientes de clasificar
+                </p>
+              </div>
+            </div>
+            <span className="text-accent-warning font-medium text-sm">Asignar →</span>
+          </div>
+        </Link>
+      )}
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">

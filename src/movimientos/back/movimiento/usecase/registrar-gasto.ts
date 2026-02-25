@@ -2,8 +2,8 @@ import { Movimiento, MovimientoRepository, Asiento, AsientoRepository } from "..
 import { RolRepository } from "@/roles/back/rol/domain/rol";
 
 interface RegistrarGastoInput {
-  rolId: string;
-  categoriaId: string;
+  rolId?: string | null;
+  categoriaId?: string | null;
   monto: number;
   descripcion: string;
 }
@@ -16,6 +16,51 @@ export class RegistrarGastoUseCase {
   ) {}
 
   async execute(input: RegistrarGastoInput): Promise<{ movimiento: Movimiento; asientos: Asiento[] }> {
+    const fecha = new Date().toISOString().split("T")[0];
+
+    // Si no hay rol/cat, registrar sin asignar (sin afectar cupos)
+    if (!input.rolId || !input.categoriaId) {
+      const movimiento: Movimiento = {
+        id: "",
+        fecha,
+        rolId: null,
+        rolNombre: null,
+        categoriaId: null,
+        categoriaNombre: null,
+        tipo: "gasto",
+        monto: input.monto,
+        descripcion: input.descripcion,
+      };
+
+      await this.movimientoRepo.save(movimiento);
+
+      // Solo asiento de salida de dinero, sin afectar cupos
+      const asientos: Asiento[] = [
+        {
+          id: "",
+          fecha,
+          movimientoId: movimiento.id,
+          cuenta: "Gasto Sin Asignar",
+          debe: input.monto,
+          haber: 0,
+          descripcion: `Gasto sin asignar: ${input.descripcion}`,
+        },
+        {
+          id: "",
+          fecha,
+          movimientoId: movimiento.id,
+          cuenta: "Saldo Disponible",
+          debe: 0,
+          haber: input.monto,
+          descripcion: `Salida: ${input.descripcion}`,
+        },
+      ];
+
+      await this.asientoRepo.saveMany(asientos);
+      return { movimiento, asientos };
+    }
+
+    // Flujo normal con asignación
     const rol = await this.rolRepo.getById(input.rolId);
     if (!rol) throw new Error("Rol no encontrado");
 
@@ -26,12 +71,9 @@ export class RegistrarGastoUseCase {
     const totalDisponible = disponible + categoria.reserva;
 
     if (input.monto > totalDisponible) {
-      throw new Error(`Monto excede el cupo + reserva disponible. Disponible: ${disponible}, Reserva: ${categoria.reserva}`);
+      throw new Error(`Monto excede el cupo + reserva. Disponible: ${disponible}, Reserva: ${categoria.reserva}`);
     }
 
-    const fecha = new Date().toISOString().split("T")[0];
-
-    // Crear el movimiento
     const movimiento: Movimiento = {
       id: "",
       fecha,
@@ -46,7 +88,6 @@ export class RegistrarGastoUseCase {
 
     await this.movimientoRepo.save(movimiento);
 
-    // Generar asientos contables (partida doble)
     const asientos: Asiento[] = [
       {
         id: "",
@@ -68,7 +109,6 @@ export class RegistrarGastoUseCase {
       },
     ];
 
-    // Actualizar la categoría en el rol
     if (input.monto <= disponible) {
       categoria.gasto += input.monto;
     } else {

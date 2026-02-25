@@ -35,6 +35,19 @@ export class MovimientoJsonRepository implements MovimientoRepository {
     movimiento.id = created._id.toString();
   }
 
+  async update(movimiento: Movimiento): Promise<void> {
+    await this.connect();
+    await MovimientoModel.findOneAndUpdate(
+      { _id: movimiento.id, userId: this.userId },
+      {
+        rolId: movimiento.rolId,
+        rolNombre: movimiento.rolNombre,
+        categoriaId: movimiento.categoriaId,
+        categoriaNombre: movimiento.categoriaNombre,
+      }
+    );
+  }
+
   async delete(id: string): Promise<void> {
     await this.connect();
     await MovimientoModel.deleteOne({ _id: id, userId: this.userId });
@@ -44,10 +57,10 @@ export class MovimientoJsonRepository implements MovimientoRepository {
     return {
       id: doc._id.toString(),
       fecha: doc.fecha,
-      rolId: doc.rolId,
-      rolNombre: doc.rolNombre,
-      categoriaId: doc.categoriaId,
-      categoriaNombre: doc.categoriaNombre,
+      rolId: doc.rolId || null,
+      rolNombre: doc.rolNombre || null,
+      categoriaId: doc.categoriaId || null,
+      categoriaNombre: doc.categoriaNombre || null,
       tipo: doc.tipo,
       monto: doc.monto,
       descripcion: doc.descripcion,

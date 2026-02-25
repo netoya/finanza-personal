@@ -9,8 +9,8 @@ export async function fetchMovimientos(): Promise<{ movimientos: Movimiento[]; a
 }
 
 export async function registrarGasto(data: {
-  rolId: string;
-  categoriaId: string;
+  rolId?: string | null;
+  categoriaId?: string | null;
   monto: number;
   descripcion: string;
 }): Promise<{ movimiento: Movimiento; asientos: Asiento[] }> {
@@ -24,6 +24,21 @@ export async function registrarGasto(data: {
     throw new Error(err.error || "Error al registrar gasto");
   }
   return res.json();
+}
+
+export async function asignarMovimiento(id: string, data: {
+  rolId: string;
+  categoriaId: string;
+}): Promise<void> {
+  const res = await fetch(`${BASE}/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json();
+    throw new Error(err.error || "Error al asignar movimiento");
+  }
 }
 
 export async function eliminarMovimiento(id: string): Promise<void> {

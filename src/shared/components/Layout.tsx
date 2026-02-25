@@ -9,6 +9,7 @@ const navItems = [
   { href: "/ingresos", label: "Ingresos", icon: "💰" },
   { href: "/roles", label: "Roles", icon: "📋" },
   { href: "/movimientos", label: "Movimientos", icon: "📝" },
+  { href: "/asignar", label: "Asignar", icon: "📥" },
   { href: "/cierre", label: "Cierre", icon: "🔒" },
 ];
 

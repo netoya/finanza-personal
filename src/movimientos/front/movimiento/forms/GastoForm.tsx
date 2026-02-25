@@ -37,7 +37,7 @@ export default function GastoForm({ onSubmit, loading, error }: GastoFormProps) 
   }, []);
 
   useEffect(() => {
-    if (selectedRolId) {
+    if (selectedRolId && selectedRolId !== "__sin_asignar__") {
       const rol = roles.find((r) => r.id === selectedRolId);
       setCategorias(rol?.categorias || []);
     } else {
@@ -46,9 +46,23 @@ export default function GastoForm({ onSubmit, loading, error }: GastoFormProps) 
   }, [selectedRolId, roles]);
 
   const handleFormSubmit = (data: GastoFormData) => {
-    onSubmit(data);
+    const submitData: any = {
+      monto: data.monto,
+      descripcion: data.descripcion,
+    };
+
+    if (data.rolId && data.rolId !== "__sin_asignar__") {
+      submitData.rolId = data.rolId;
+      if (data.categoriaId && data.categoriaId !== "__sin_asignar__") {
+        submitData.categoriaId = data.categoriaId;
+      }
+    }
+
+    onSubmit(submitData);
     reset();
   };
+
+  const isSinAsignar = !selectedRolId || selectedRolId === "__sin_asignar__";
 
   const selectedCategoria = categorias.find((c) => c.id === watch("categoriaId"));
   const disponible = selectedCategoria ? selectedCategoria.cuota - selectedCategoria.gasto : 0;
@@ -60,21 +74,35 @@ export default function GastoForm({ onSubmit, loading, error }: GastoFormProps) 
       <SelectField
         label="Rol"
         placeholder="Seleccioná un rol"
-        options={roles.map((r) => ({ value: r.id, label: r.nombre }))}
+        options={[
+          { value: "__sin_asignar__", label: "📥 Sin asignar (clasificar después)" },
+          ...roles.map((r) => ({ value: r.id, label: r.nombre })),
+        ]}
         error={errors.rolId?.message}
         {...register("rolId", { required: "Rol requerido" })}
       />
 
-      <SelectField
-        label="Categoría"
-        placeholder="Seleccioná una categoría"
-        options={categorias.map((c) => ({
-          value: c.id,
-          label: `${c.nombre} (cupo: $${(c.cuota - c.gasto).toLocaleString("es-AR")}${c.reserva > 0 ? ` + reserva: $${c.reserva.toLocaleString("es-AR")}` : ""})`,
-        }))}
-        error={errors.categoriaId?.message}
-        {...register("categoriaId", { required: "Categoría requerida" })}
-      />
+      {!isSinAsignar && (
+        <SelectField
+          label="Categoría"
+          placeholder="Seleccioná una categoría"
+          options={[
+            { value: "__sin_asignar__", label: "📥 Sin asignar" },
+            ...categorias.map((c) => ({
+              value: c.id,
+              label: `${c.nombre} (cupo: $${(c.cuota - c.gasto).toLocaleString("es-AR")}${c.reserva > 0 ? ` + reserva: $${c.reserva.toLocaleString("es-AR")}` : ""})`,
+            })),
+          ]}
+          error={errors.categoriaId?.message}
+          {...register("categoriaId")}
+        />
+      )}
+
+      {isSinAsignar && (
+        <div className="p-3 bg-accent-warning/10 border border-accent-warning/30 rounded-xl text-sm text-accent-warning">
+          💡 Este gasto quedará sin asignar. Podés clasificarlo después desde el Dashboard.
+        </div>
+      )}
 
       {selectedCategoria && (
         <div className="p-3 bg-bg-card rounded-xl border border-border-default text-sm space-y-1">
@@ -137,7 +165,7 @@ export default function GastoForm({ onSubmit, loading, error }: GastoFormProps) 
         disabled={loading}
         className="w-full py-2.5 bg-accent-primary hover:bg-accent-primary-hover text-white font-medium rounded-xl transition-all duration-200 disabled:opacity-50"
       >
-        {loading ? "Registrando..." : "Registrar Gasto"}
+        {loading ? "Registrando..." : isSinAsignar ? "Registrar Sin Asignar" : "Registrar Gasto"}
       </button>
     </form>
   );
