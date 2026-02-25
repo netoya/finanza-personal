@@ -18,11 +18,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
     case "POST": {
       try {
+        const { nombre } = req.body;
+        const rol = { id: "", nombre, categorias: [] };
         const useCase = new CrearRolUseCase(repo);
-        await useCase.execute(req.body);
-        return res.status(201).json({ success: true });
-      } catch (error) {
-        return res.status(500).json({ error: "Error al crear rol" });
+        await useCase.execute(rol);
+        return res.status(201).json(rol);
+      } catch (error: any) {
+        console.error("Error creating rol:", error);
+        return res.status(500).json({ error: error.message || "Error al crear rol" });
       }
     }
     default:
