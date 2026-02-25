@@ -9,7 +9,7 @@ const MovimientoSchema = new Schema({
   categoriaNombre: { type: String, default: null },
   tipo: { type: String, required: true },
   monto: { type: Number, required: true },
-  descripcion: { type: String, required: true },
+  descripcion: { type: String, default: "" },
 });
 
 const AsientoSchema = new Schema({

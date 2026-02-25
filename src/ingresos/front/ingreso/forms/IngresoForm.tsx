@@ -43,7 +43,7 @@ export default function IngresoForm({ onSubmit, loading, defaultValues }: Ingres
         label="Descripción"
         placeholder="Ej: Sueldo mensual"
         error={errors.descripcion?.message}
-        {...register("descripcion", { required: "Descripción requerida" })}
+        {...register("descripcion")}
       />
       <FormField
         label="Monto"

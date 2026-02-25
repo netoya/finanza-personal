@@ -151,7 +151,7 @@ export default function GastoForm({ onSubmit, loading, error }: GastoFormProps) 
         label="Descripción"
         placeholder="Ej: Supermercado, Nafta, etc."
         error={errors.descripcion?.message}
-        {...register("descripcion", { required: "Descripción requerida" })}
+        {...register("descripcion")}
       />
 
       {error && (
